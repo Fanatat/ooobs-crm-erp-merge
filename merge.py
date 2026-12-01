@@ -4,7 +4,7 @@ import json, os, re, time, urllib.request, urllib.error
 BASE = "https://test.ooobs.ru/api/v3"
 TOKEN = os.environ.get("OOOBS_TOKEN", "ooobs-task-2026")
 SHARED_MIN = 3  # контакт, связывающий 3+ разных клиентов, — служебный
-MIN_AMOUNT = float(os.environ.get("OOOBS_MIN_AMOUNT", "0"))  # правило о «мелочёвке»: 0 — выключено
+MIN_AMOUNT = float(os.environ.get("OOOBS_MIN_AMOUNT", "200"))  # обновление ТЗ: клиенты с итоговой суммой < 200 не выводятся
 
 
 def get(url, tries=6):
