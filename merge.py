@@ -4,6 +4,7 @@ import json, os, re, time, urllib.request, urllib.error
 BASE = "https://test.ooobs.ru/api/v3"
 TOKEN = os.environ.get("OOOBS_TOKEN", "ooobs-task-2026")
 SHARED_MIN = 3  # контакт, связывающий 3+ разных клиентов, — служебный
+MIN_AMOUNT = float(os.environ.get("OOOBS_MIN_AMOUNT", "0"))  # правило о «мелочёвке»: 0 — выключено
 
 
 def get(url, tries=6):
@@ -115,6 +116,8 @@ def build():
             "amount": int(amt) if amt == int(amt) else round(amt, 2),
             "sources": sorted({r["src"] for r in g}),
         })
+    merged = len(recs) - len(groups)  # до правила о «мелочёвке»
+    clients = [c for c in clients if c["amount"] >= MIN_AMOUNT]
     clients.sort(key=lambda c: (-c["amount"], c["name"] or ""))
     return {
         "clients": clients,
@@ -122,7 +125,7 @@ def build():
             "crm_fetched": len(crm),
             "erp_fetched": len(erp),
             "records_dropped": dropped,
-            "duplicates_merged": len(recs) - len(groups),
+            "duplicates_merged": merged,
             "unique_clients": len(clients),
         },
         "_shared_contacts": sorted(k[2:] for k in shared),
